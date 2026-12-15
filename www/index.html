@@ -1,1 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Daftar Tontonan & Bacaan</title>
+<meta name="claude:search" content="Aplikasi pencatat anime, manhwa, dan film yang sudah ditonton atau dibaca. Bisa mencatat episode atau chapter terakhir, status, rating 1–10, dan catatan. Mirip MyAnimeList atau Letterboxd versi pribadi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+:root{--bg:#f2f0f8;--surface:#fff;--ink:#1d1a2b;--mute:#6d6883;--line:#e2deef;--accent:#5b4bdb;--on-accent:#fff;--anime:#e0457b;--manhwa:#12998a;--film:#c98414;--donghua:#2f7de1;--star:#e5a312;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16141f;--surface:#211e2e;--ink:#efecfa;--mute:#9e98b7;--line:#322e45;--accent:#8c7dff;--on-accent:#14112a;--anime:#ff6b9b;--manhwa:#3ccdbb;--film:#f0b04a;--donghua:#63a4ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16141f;--surface:#211e2e;--ink:#efecfa;--mute:#9e98b7;--line:#322e45;--accent:#8c7dff;--on-accent:#14112a;--anime:#ff6b9b;--manhwa:#3ccdbb;--film:#f0b04a;--donghua:#63a4ff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 96px}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:8px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 9px}
+.stat b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.stat span{font-size:12px;color:var(--mute)}
+.stat.anime b{color:var(--anime)}.stat.donghua b{color:var(--donghua)}.stat.manhwa b{color:var(--manhwa)}.stat.film b{color:var(--film)}
+.tabs,.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tab{border:0;background:none;padding:8px 14px;border-radius:999px;font-weight:600;color:var(--mute);white-space:nowrap}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chip{border:1px solid var(--line);background:none;padding:5px 12px;border-radius:999px;font-size:14px;color:var(--mute);white-space:nowrap}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.tools{display:flex;gap:8px;margin:10px 0 14px}
+.tools input,.tools select{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tools select{flex:0 0 auto}
+.list{display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:6px 16px 16px 6px;padding:12px 14px}
+.card.anime{--c:var(--anime)}.card.donghua{--c:var(--donghua)}.card.manhwa{--c:var(--manhwa)}.card.film{--c:var(--film)}
+.cw{display:flex;gap:12px}
+.cb{flex:1;min-width:0}
+.thumb{flex:0 0 64px;width:64px;height:92px;border-radius:8px;object-fit:cover;background:var(--line)}
+.thumb.ph{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--surface))}
+.prog.done .count{text-align:left;min-width:0}
+.cover{display:flex;gap:12px;align-items:center}
+.cover .thumb{--c:var(--accent);cursor:pointer;border:1px dashed var(--line)}
+.cbtns{display:flex;flex-direction:column;gap:6px}
+.btn.sm{flex:none;padding:8px 14px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.title{font-size:18px;font-weight:600;margin:0;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--mute);margin-top:2px}
+.meta .k{color:var(--c);font-weight:600}
+.rate{font-weight:800;color:var(--star);white-space:nowrap}
+.rate.none{color:var(--mute);font-weight:400;font-size:13px}
+.prog{display:flex;align-items:center;gap:10px;margin-top:10px}
+.bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:99px}
+.count{font-size:14px;font-variant-numeric:tabular-nums;min-width:74px;text-align:right}
+.step{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:18px;line-height:1}
+.step.plus{background:var(--c);border-color:var(--c);color:#fff}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0;overflow-wrap:anywhere}
+.edit{border:0;background:none;color:var(--mute);font-size:13px;padding:4px 0;margin-top:6px;text-decoration:underline}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:14px 22px;font-weight:700;font-size:16px;box-shadow:0 6px 20px rgba(60,40,160,.35)}
+.ov{position:fixed;inset:0;background:rgba(10,8,25,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.on{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:520px;max-height:92%;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 12px;font-size:21px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.sheet input[type=text],.sheet input[type=number],.sheet select,.sheet textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:none;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet input[type=range]{width:100%;accent-color:var(--accent)}
+.rv{font-weight:800;color:var(--star)}
+.acts{display:flex;gap:8px;margin-top:18px}
+.btn{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:none;font-weight:700}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.del{flex:0 0 auto;color:#d6334f;border-color:#d6334f}
+.btn.del.sure{background:#d6334f;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tontonan &amp; bacaanku</h1>
+  <div class="stats" id="stats"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="tools"><input id="q" type="search" placeholder="Cari judul…" aria-label="Cari judul"><select id="sort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="rate">Rating</option><option value="az">A–Z</option></select></div>
+  <div class="chips" id="chips"></div>
+  <div class="list" id="list" style="margin-top:12px"></div>
+</div>
+<button class="fab" id="add">+ Tambah</button>
 
+<div class="ov" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ft">
+  <h2 id="ft">Tambah judul</h2>
+  <label for="f-title">Judul</label><input type="text" id="f-title" autocomplete="off">
+  <label>Gambar sampul</label><div class="cover"><div class="thumb ph" id="f-prev" role="button" aria-label="Pilih gambar">+</div><div class="cbtns"><button type="button" class="btn sm" id="f-pick">Pilih gambar</button><button type="button" class="btn sm" id="f-clr" hidden>Hapus gambar</button></div><input type="file" id="f-file" accept="image/*" hidden></div>
+  <label>Jenis</label><div class="seg" id="f-type"></div>
+  <label for="f-status">Status</label>
+  <select id="f-status"><option value="jalan">Sedang berjalan</option><option value="selesai">Selesai</option><option value="rencana">Rencana</option><option value="berhenti">Berhenti</option></select>
+  <div class="two" id="f-prog"><div><label for="f-cur" id="l-cur">Episode terakhir</label><input type="number" id="f-cur" min="0" inputmode="numeric"></div><div><label for="f-total" id="l-total">Total episode</label><input type="number" id="f-total" min="0" inputmode="numeric" placeholder="Kosongkan jika belum tahu"></div></div>
+  <label for="f-rate">Rating: <span class="rv" id="rv">belum dinilai</span></label><input type="range" id="f-rate" min="0" max="10" step="1" value="0">
+  <label for="f-note">Catatan</label><textarea id="f-note" rows="2"></textarea>
+  <div class="acts"><button class="btn del" id="del" hidden>Hapus</button><button class="btn" id="cancel">Batal</button><button class="btn pri" id="save">Simpan</button></div>
+</div></div>
+
+<script>
+(function(){
+var KEY="tonton-list-v1",TYPES={anime:{n:"Anime",u:"Ep"},donghua:{n:"Donghua",u:"Ep"},manhwa:{n:"Manhwa",u:"Ch"},film:{n:"Film",u:""}},
+STAT={jalan:"Berjalan",selesai:"Selesai",rencana:"Rencana",berhenti:"Berhenti"};
+var items=[],tab="all",st="all",fType="anime",editId=null,fImg="";
+try{items=JSON.parse(localStorage.getItem(KEY)||"[]")||[]}catch(e){items=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function thumb(i){return i.img?'<img class="thumb" src="'+i.img+'" alt="" loading="lazy">':'<div class="thumb ph" aria-hidden="true">'+esc(i.title.charAt(0).toUpperCase())+'</div>'}
+function prev(){var p=$("f-prev");p.style.backgroundImage=fImg?'url('+fImg+')':'';p.style.backgroundSize="cover";p.style.backgroundPosition="center";p.textContent=fImg?"":"+";$("f-clr").hidden=!fImg;$("f-pick").textContent=fImg?"Ganti gambar":"Pilih gambar"}
+function pickImg(file){
+  if(!file)return;
+  var r=new FileReader();
+  r.onload=function(){var im=new Image();im.onload=function(){
+    var W=240,H=348,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+    var s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;
+    x.fillStyle="#000";x.fillRect(0,0,W,H);x.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+    try{fImg=c.toDataURL("image/jpeg",0.78)}catch(e){fImg=""}
+    prev();};
+    im.src=r.result;};
+  r.readAsDataURL(file);
+}
+function renderStats(){
+  var h="";["anime","donghua","manhwa","film"].forEach(function(t){
+    var n=items.filter(function(i){return i.type===t}).length;
+    h+='<div class="stat '+t+'"><b>'+n+'</b><span>'+TYPES[t].n+'</span></div>';});
+  $("stats").innerHTML=h;
+}
+function renderTabs(){
+  var t=[["all","Semua"],["anime","Anime"],["donghua","Donghua"],["manhwa","Manhwa"],["film","Film"]];
+  $("tabs").innerHTML=t.map(function(x){return '<button class="tab" data-tab="'+x[0]+'" aria-pressed="'+(tab===x[0])+'">'+x[1]+'</button>'}).join("");
+  var s=[["all","Semua status"]].concat(Object.keys(STAT).map(function(k){return[k,STAT[k]]}));
+  $("chips").innerHTML=s.map(function(x){return '<button class="chip" data-st="'+x[0]+'" aria-pressed="'+(st===x[0])+'">'+x[1]+'</button>'}).join("");
+}
+function render(){
+  renderStats();renderTabs();
+  var q=$("q").value.trim().toLowerCase(),sort=$("sort").value;
+  var l=items.filter(function(i){return(tab==="all"||i.type===tab)&&(st==="all"||i.status===st)&&(!q||i.title.toLowerCase().indexOf(q)>-1)});
+  l.sort(function(a,b){return sort==="rate"?(b.rating-a.rating):sort==="az"?a.title.localeCompare(b.title):b.updated-a.updated});
+  if(!l.length){$("list").innerHTML='<div class="empty">'+(items.length?"Tidak ada yang cocok.":"Belum ada daftar. Tekan “Tambah” untuk mencatat judul pertamamu.")+'</div>';return}
+  $("list").innerHTML=l.map(function(i){
+    var T=TYPES[i.type],pg="";
+    if(i.type!=="film"){
+      var done=i.status==="selesai",pct=done?100:i.total?Math.min(100,Math.round(i.cur/i.total*100)):(i.cur?40:0);
+      pg='<div class="prog'+(done?' done':'')+'">'+(done?'':'<button class="step" data-act="minus" data-id="'+i.id+'" aria-label="Kurangi">−</button>')+'<div class="bar"><i style="width:'+pct+'%"></i></div><span class="count">'+T.u+' '+i.cur+(i.total?' / '+i.total:'')+'</span>'+(done?'':'<button class="step plus" data-act="plus" data-id="'+i.id+'" aria-label="Tambah satu">+</button>')+'</div>';
+    }
+    return '<div class="card '+i.type+'"><div class="cw">'+thumb(i)+'<div class="cb"><div class="row"><div><h3 class="title">'+esc(i.title)+'</h3><div class="meta"><span class="k">'+T.n+'</span> • '+STAT[i.status]+'</div></div>'+
+      (i.rating?'<span class="rate">★ '+i.rating+'</span>':'<span class="rate none">belum dinilai</span>')+'</div>'+pg+
+      (i.note?'<p class="note">'+esc(i.note)+'</p>':'')+'<button class="edit" data-act="edit" data-id="'+i.id+'">Ubah</button></div></div></div>';
+  }).join("");
+}
+
+function setType(t){
+  fType=t;
+  $("f-type").innerHTML=Object.keys(TYPES).map(function(k){return '<button type="button" data-t="'+k+'" aria-pressed="'+(k===t)+'" style="--c:var(--'+k+')">'+TYPES[k].n+'</button>'}).join("");
+  $("f-prog").style.display=t==="film"?"none":"grid";
+  $("l-cur").textContent=t==="manhwa"?"Chapter terakhir":"Episode terakhir";
+  $("l-total").textContent=t==="manhwa"?"Total chapter":"Total episode";
+}
+function rv(){var v=+$("f-rate").value;$("rv").textContent=v?v+" / 10":"belum dinilai"}
+function openForm(id){
+  editId=id||null;var i=items.filter(function(x){return x.id===id})[0]||{type:"anime",status:"jalan",cur:0,total:"",rating:0,note:"",title:""};
+  $("ft").textContent=id?"Ubah judul":"Tambah judul";
+  $("f-title").value=i.title;$("f-status").value=i.status;$("f-cur").value=i.cur||0;$("f-total").value=i.total||"";
+  $("f-rate").value=i.rating||0;$("f-note").value=i.note||"";setType(i.type);rv();fImg=i.img||"";prev();
+  var d=$("del");d.hidden=!id;d.textContent="Hapus";d.classList.remove("sure");
+  $("ov").classList.add("on");$("f-title").focus();
+}
+function closeForm(){$("ov").classList.remove("on")}
+function commit(){
+  var title=$("f-title").value.trim();
+  if(!title){$("f-title").focus();$("f-title").style.borderColor="#d6334f";return}
+  $("f-title").style.borderColor="";
+  var cur=Math.max(0,parseInt($("f-cur").value)||0),total=Math.max(0,parseInt($("f-total").value)||0);
+  var o={title:title,type:fType,status:$("f-status").value,cur:fType==="film"?0:cur,total:fType==="film"?0:total,rating:+$("f-rate").value,note:$("f-note").value.trim(),img:fImg,updated:Date.now()};
+  if(fType==="film"&&o.status==="jalan")o.status="selesai";
+  if(editId){items=items.map(function(x){return x.id===editId?Object.assign({},x,o):x})}
+  else{o.id="i"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);items.push(o)}
+  save();closeForm();render();
+}
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;render()}
+  else if(b.dataset.st){st=b.dataset.st;render()}
+  else if(b.dataset.t){setType(b.dataset.t)}
+  else if(b.dataset.act==="edit"){openForm(b.dataset.id)}
+  else if(b.dataset.act==="plus"||b.dataset.act==="minus"){
+    var d=b.dataset.act==="plus"?1:-1;
+    items=items.map(function(x){
+      if(x.id!==b.dataset.id)return x;
+      var c=Math.max(0,x.cur+d),s=x.status;
+      if(d>0&&(s==="rencana"||s==="berhenti"))s="jalan";
+      if(x.total&&c>=x.total){c=x.total;s="selesai"}else if(s==="selesai"&&d<0)s="jalan";
+      return Object.assign({},x,{cur:c,status:s,updated:Date.now()});
+    });
+    save();render();
+  }
+});
+$("add").onclick=function(){openForm()};
+$("f-pick").onclick=$("f-prev").onclick=function(){$("f-file").click()};
+$("f-file").onchange=function(){pickImg(this.files[0]);this.value=""};
+$("f-clr").onclick=function(){fImg="";prev()};
+$("cancel").onclick=closeForm;
+$("save").onclick=commit;
+$("ov").addEventListener("click",function(e){if(e.target===$("ov"))closeForm()});
+$("f-rate").oninput=rv;
+$("q").oninput=render;$("sort").onchange=render;
+$("del").onclick=function(){
+  var d=$("del");
+  if(!d.classList.contains("sure")){d.classList.add("sure");d.textContent="Yakin hapus?";return}
+  items=items.filter(function(x){return x.id!==editId});save();closeForm();render();
+};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeForm()});
+render();
+})();
+</script>
+</body>
+</html>
